@@ -525,7 +525,7 @@ int main(int argc, char** argv) {
     auto present_frame = [&](imr::Swapchain::Frame& frame) {
         int fb_size = sizeof(uint32_t) * WIDTH * HEIGHT;
         VkFence fence;
-        vkCreateFence(imr_device.device, tmp((VkFenceCreateInfo) {
+        vkCreateFence(imr_device.device, tmpPtr((VkFenceCreateInfo) {
             .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
         }), nullptr, &fence);
         if (!cuda && gpu) {
@@ -573,7 +573,7 @@ int main(int argc, char** argv) {
                 render_frame();
             else
                 swapchain->beginFrame([&](Frame& frame) {
-                    int nwidth = frame.width, nheight = frame.height;
+                    int nwidth = frame.image().size().width, nheight = frame.image().size().height;
                     set_size(nwidth, nheight);
 
                     camera_update(window, &camera_input);
