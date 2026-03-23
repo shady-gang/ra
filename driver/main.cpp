@@ -233,7 +233,7 @@ int main(int argc, char** argv) {
     shady::ShadyVkrPhysicalDeviceCaps caps;
     std::optional<vkb::PhysicalDevice> selected_physical_device = std::nullopt;
     for (auto& physical_device : context.available_devices()) {
-        if (shady::shd_rt_check_physical_device_suitability(physical_device, &caps)) {
+        if (shady::shd_rt_vk_check_physical_device_suitability(physical_device, &caps)) {
             selected_physical_device = physical_device;
             break;
         }
@@ -254,12 +254,12 @@ int main(int argc, char** argv) {
     };
 
     size_t ext_features_len;
-    shady::shd_rt_get_device_caps_ext_features(&caps, &ext_features_len, nullptr, nullptr);
+    shady::shd_rt_vk_get_device_caps_ext_features(&caps, &ext_features_len, nullptr, nullptr);
     std::vector<VkBaseInStructure*> ext_features;
     ext_features.resize(ext_features_len);
     std::vector<size_t> ext_features_lens;
     ext_features_lens.resize(ext_features_len);
-    shady::shd_rt_get_device_caps_ext_features(&caps, &ext_features_len, ext_features.data(), ext_features_lens.data());
+    shady::shd_rt_vk_get_device_caps_ext_features(&caps, &ext_features_len, ext_features.data(), ext_features_lens.data());
 
     for (size_t i = 0; i < ext_features_len; i++) {
         auto feature = ext_features[i];
@@ -487,7 +487,7 @@ int main(int argc, char** argv) {
             };
 #ifdef RA_USE_RT_PIPELINES
             if (shd_rn_get_device_backend(device) == shady::VulkanRuntimeBackend)
-                shd_rn_wait_completion(shd_vkr_launch_rays(program, device, "render_a_pixel", WIDTH, HEIGHT, 1, args.size(), args.data(), &launch_options));
+                shd_rn_wait_completion(shd_vkr_launch_rays(device, program, "render_a_pixel", WIDTH, HEIGHT, 1, args.size(), args.data(), &launch_options));
             else
 #endif
             shd_rn_wait_completion(shd_rn_launch_kernel(program, device, "render_a_pixel", (WIDTH + 15) / 16, (HEIGHT + 15) / 16, 1, args.size(), args.data(), &launch_options));
