@@ -127,6 +127,9 @@ int main(int argc, char** argv) {
     shady::CompilerConfig compiler_config = shady::shd_default_compiler_config();
     shady::shd_parse_compiler_config_args(&compiler_config, &argc, argv);
 
+    shady::ShaderLoweringConfig lowering_config = shady::shd_default_shader_target_config();
+    shady::shd_parse_shader_target_config_args(&lowering_config, &argc, argv);
+
     CommandArguments cmd_args;
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--frames") == 0) {
@@ -316,11 +319,10 @@ int main(int argc, char** argv) {
     shady::RunnerConfig runtime_config = {};
     runtime_config.use_validation = false;
     runtime_config.dump_spv = true;
-    // compiler_config.input_cf.restructure_with_heuristics = true;
-    compiler_config.dynamic_scheduling = true;
+
+    lowering_config.function_call_lowering = shady::FCL_SoftwareScheduler;
 #ifdef RA_USE_RT_PIPELINES
-    compiler_config.dynamic_scheduling = false;
-    compiler_config.use_rt_pipelines_for_calls = true;
+    lowering_config.function_call_lowering = shady::FCL_RT_Callables;
 #endif
 #ifdef RA_USE_SCRATCH_PRIVATE
     compiler_config.lower.use_scratch_for_private = true;
@@ -364,7 +366,7 @@ int main(int argc, char** argv) {
             shady::shd_destroy_module(m);
         }
     }
-    shady::Program* program = shd_rn_new_program_from_module(runner, &compiler_config, mod);
+    shady::Program* program = shd_rn_new_program_from_module(runner, &compiler_config, lowering_config, mod);
 
     uint32_t* cpu_fb = nullptr;
     float* cpu_film = nullptr;
